@@ -1,4 +1,4 @@
-# Project Outline - Mystic River
+# Architecture Documentation - Mystic River
 
 ## 1. Introduction and Goals
 

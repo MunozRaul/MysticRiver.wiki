@@ -63,7 +63,6 @@ The following goals are critical for key stakeholders:
 ### 3.0 Context Diagram
 ```mermaid
 flowchart LR
-  flowchart LR
   PlayerA[Player A]
   PlayerB[Player B]
   ClientA[WPF Client A]

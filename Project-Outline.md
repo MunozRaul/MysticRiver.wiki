@@ -63,23 +63,21 @@ The following goals are critical for key stakeholders:
 ### 3.0 Context Diagram
 ```mermaid
 flowchart LR
+  flowchart LR
   PlayerA[Player A]
   PlayerB[Player B]
   ClientA[WPF Client A]
   ClientB[WPF Client B]
-  Api[Mystic River Backend<br/>ASP.NET Core API + Battle Engine]
-  Infra[(Deployment/Runtime<br/>Docker + Kubernetes)]
+  Api[Mystic River Backend\nASP.NET Core API + Battle Engine]
+  Infra[(Deployment/Runtime\nDocker + Kubernetes)]
 
   PlayerA -->|Select actions| ClientA
   PlayerB -->|Select actions| ClientB
 
-  ClientA -->|HTTP: actions| Api
-  Api -->|State and events| ClientA
-  ClientB -->|HTTP: actions| Api
-  Api -->|State and events| ClientB
+  ClientA <--> |HTTP: actions, state, events| Api
+  ClientB <--> |HTTP: actions, state, events| Api
 
-  Api -->|Logs and metrics| Infra
-  Infra -->|Deploy and runtime platform| Api
+  Api <--> |Deploy, logs, monitoring| Infra
 ```
 
 ### 3.1 Business Context

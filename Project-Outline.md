@@ -94,7 +94,7 @@ External actors/systems:
 - Backend <-> Infrastructure (technical, optional in this section):
   deployment and operation through container/Kubernetes environments, logs, and monitoring data
 
-### 3.3 Technical Context (Optional Detail)
+### 3.3 Technical Context
 - WPF client communicates with an ASP.NET Core HTTP API
 - Domain battle engine runs only on the server process
 - WPF UI is intentionally limited to presentation of combat state and user action input

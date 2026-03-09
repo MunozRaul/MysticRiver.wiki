@@ -18,7 +18,7 @@ Most relevant functional and non-functional requirements:
 - Deterministic battle engine with reproducible outcomes
 - Fully server-side rules validation (no trust in client logic)
 - UI-independent domain logic for isolated tests and simulations
-- Battle engine executable without a client (for simulation tests)
+- Battle engine Api (for simulation tests and frontend communication)
 - WPF client visualization limited to creature status, HP, action selection, and combat log
 
 ### 1.3 Top Quality Goals
@@ -44,7 +44,7 @@ The following goals are critical for key stakeholders:
 - Technology stack is C#/.NET with ASP.NET Core (backend) and WPF (client)
 - Authoritative server architecture is mandatory
 - Battle engine must be implemented as a standalone, UI-independent domain component
-- Existing repository split into projects (`MysticRiver.HttpApi`, `MysticRiver.Client`, `MysticRiver.Contracts`)
+- Existing repository split into projects (`MysticRiver.HttpApi`, `MysticRiver.Client`, `MysticRiver.Contracts`, `MysticRiver.Tests`, `MysticRiver.Domain`, maybe `MysticRiver.Infrastructure`)
 - Containerization/deployment baseline already exists (Dockerfile, Kubernetes manifests)
 
 ### 2.2 Organizational Constraints
@@ -95,7 +95,7 @@ External actors/systems:
   deployment and operation through container/Kubernetes environments, logs, and monitoring data
 
 ### 3.3 Technical Context
-- WPF client communicates with an ASP.NET Core HTTP API
+- WPF client communicates with an ASP.NET Core API, using REST and Websockets
 - Domain battle engine runs only on the server process
 - WPF UI is intentionally limited to presentation of combat state and user action input
 - Shared contracts/DTOs are defined in `MysticRiver.Contracts`

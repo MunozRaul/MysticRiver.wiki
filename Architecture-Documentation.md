@@ -100,6 +100,26 @@ External actors/systems:
 - WPF UI is intentionally limited to presentation of combat state and user action input
 - Shared contracts/DTOs are defined in `MysticRiver.Contracts`
 
+### 3.4 Competitor analysis
+Mystic River is positioned in a space where fairness, synchronization correctness, and deterministic turn resolution are more important than visual complexity. Competitor architectures show a clear pattern: successful online turn-based platforms centralize rule enforcement on the server, keep clients thin, and invest in operational fairness controls and event-level traceability.
+
+Pokemon Showdown is a strong benchmark for deterministic battle simulation and explicit client-server protocol boundaries. Its simulator/server/protocol split supports Mystic River's decision to keep battle logic server-side and UI-independent. Lichess is a strong benchmark for runtime architecture and scale-oriented separation of concerns, especially with a dedicated WebSocket service and modular backend ecosystem. Chess.com is a useful benchmark for anti-cheat operations and policy clarity, showing that fairness in competitive online play depends on both technical enforcement and explicit governance. boardgame.io is not a direct product competitor, but it is a useful technical comparator for turn-based multiplayer architecture, especially around synchronized state, action logs, and clear turn and phase modeling.
+
+Updated comparison table:
+
+| Dimension | Pokemon Showdown | Lichess | Chess.com | boardgame.io | Mystic River Position |
+| --- | --- | --- | --- | --- | --- |
+| Authority model | Server-side battle simulation and validation | Server-authoritative game services | Centralized fair-play enforcement and platform control | Server-synced turn engine model | Fully authoritative backend; client not trusted for rules |
+| Determinism / ordering | Deterministic rule processing in battle simulator | Strict rules and move ordering in online matches | Outcome integrity backed by fair-play operations | Move-based deterministic state transitions | Deterministic resolution pipeline with seed strategy |
+| Client role | Thin client, protocol-driven updates | Thin clients over API/WebSocket services | Client UX over centrally controlled platform logic | View-layer agnostic clients over shared state | WPF client limited to presentation and action input |
+| Sync model | Real-time protocol updates | Dedicated WebSocket traffic service | Real-time online gameplay platform | Realtime state sync across clients | REST plus planned real-time channel (SignalR/WebSocket) |
+| Fairness / anti-cheat operations | Strong server control of battle rules | Strong centralized server control | Explicit anti-cheat policies, detection, and operations | Primarily technical engine support, not policy enforcement | Server validation baseline; policy-level controls still to define |
+| Traceability / logs | Protocol and battle message model | Event and service-oriented backend architecture | Operational evidence and fairness workflows | Built-in game logs and state history concepts | Structured combat logs and round/action event trail |
+| Session resilience | Mature long-running online battle platform | Mature game/session infrastructure | Mature live-play operations | Lobby/match lifecycle support at framework level | Reconnect/session recovery is a key open gap |
+| Engine isolation | Distinct simulator and server concerns | Separated services and rules modules | Platform operations separated from client apps | Rules/state engine separated from UI layer | Standalone server-side domain battle engine |
+
+Across competitors, the common architecture baseline is an authoritative backend, deterministic or strictly ordered rule execution, and real-time synchronization channels (WebSocket/SignalR-style). For Mystic River, this confirms the current direction as correct. The main gap versus mature systems is reconnect/session recovery behavior, plus operationalized fairness controls and richer observability. Therefore, the next architecture priorities should be formal session lifecycle and reconnect semantics, combat state versioning to prevent stale actions, and structured event logs that support both debugging and fairness explanations.
+
 ## 4. Solution Strategy
 
 ### 4.1 Core Architectural Strategy

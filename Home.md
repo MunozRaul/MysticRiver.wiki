@@ -3,7 +3,7 @@
 Mystic River is a distributed 1v1 turn-based multiplayer strategy system with a deterministic, server-authoritative battle engine.
 
 ## Start Here
-- [Architecture Documentation - Mystic River](Architecture-Documentation---Mystic-River)
+- [Architecture Documentation](Architecture-Documentation)
 - [Getting Started](Getting-Started)
 - [Development Setup](Development-Setup)
 - [Run and Debug](Run-and-Debug)

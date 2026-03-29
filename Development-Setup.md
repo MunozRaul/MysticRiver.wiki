@@ -27,3 +27,6 @@
 - Use short-lived feature branches.
 - Keep PRs focused on one concern.
 - Link architecture-impacting changes to an ADR.
+
+## Local k8s setup
+[here](https://github.com/MunozRaul/MysticRiver/blob/main/docs/local_k8s_setup.md)

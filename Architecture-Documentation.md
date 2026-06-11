@@ -151,3 +151,287 @@ Across competitors, the common architecture baseline is an authoritative backend
 - Finalize communication model (polling, long-polling, or SignalR real-time transport)
 - Define reconnect and error-handling behavior
 - Complete test strategy per layer (unit, integration, end-to-end)
+
+### 4.5 Domain Model
+ 
+ ```mermaid
+ classDiagram
+     %% ─── DOMAIN LAYER ───────────────────────────────────────────
+     class Battle {
+         +Creature Creature1
+         +Creature Creature2
+         +bool IsOver
+         +ExecuteAction(attacker, target, damage)
+         +ExecuteTurn(Move a, Move b) TurnResult
+         +TryGetResult() BattleResult?
+     }
+ 
+     class Creature {
+         +string Name
+         +int MaxHp
+         +int CurrentHp
+         +int MaxMana
+         +int CurrentMana
+         +int Initiative
+         +int EffectiveInitiative
+         +int PhysicalResistance
+         +int MagicalResistance
+         +int CurrentShield
+         +StatusEffect Status
+         +CrowdControlKind CrowdControl
+         +int CrowdControlTurnsRemaining
+         +bool IsDead
+         +bool IsStunned
+         +bool IsCrowdControlSilenced
+         +TakeDamage(amount, DamageKind)
+         +Heal(amount)
+         +TryConsumeMana(amount) bool
+         +RestoreMana(amount)
+         +ApplyShield(amount)
+         +ApplyStatus(StatusEffect)
+         +ApplyCrowdControl(CrowdControlKind, turns)
+         +ApplyEndOfTurnEffects()
+     }
+ 
+     class BattleResult {
+         +Creature Winner
+         +Creature Loser
+     }
+ 
+     class TurnResult {
+         +int Creature1Hp
+         +int Creature2Hp
+         +StatusEffect Creature1Status
+         +StatusEffect Creature2Status
+         +CrowdControlKind Creature1CrowdControl
+         +CrowdControlKind Creature2CrowdControl
+         +bool BattleEnded
+         +BattleResult? FinalResult
+     }
+ 
+     class Move {
+         <<abstract record>>
+     }
+     class TargetedMove {
+         <<abstract record>>
+         +Creature Source
+         +Creature Destination
+     }
+     class SelfMove {
+         <<abstract record>>
+         +Creature Self
+     }
+ 
+     class DamageMove {
+         +int DamageAmount
+         +DamageKind Kind
+         +int ManaCost
+     }
+     class StatusDamageMove {
+         +int DamageAmount
+         +DamageKind Kind
+         +StatusEffect Effect
+         +int ManaCost
+     }
+     class CrowdControlMove {
+         +int Turns
+         +CrowdControlKind CrowdControlType
+         +int ManaCost
+     }
+     class LifestealMove {
+         +int DamageAmount
+         +DamageKind Kind
+         +double HealRatio
+         +int ManaCost
+     }
+     class StatusEffectMove {
+         +StatusEffect Effect
+         +int ManaCost
+     }
+     class ManaDrainMove {
+         +int ManaAmount
+     }
+     class ResistanceShredMove {
+         +int FlatShred
+         +DamageKind Kind
+     }
+     class HealMove {
+         +int HealAmount
+         +int ManaCost
+     }
+     class ShieldMove {
+         +int ShieldAmount
+         +int ManaCost
+     }
+     class ManaBurnMove {
+         +int ManaAmount
+     }
+     class ManaRestoreMove {
+         +int ManaAmount
+     }
+     class SelfStatusMove {
+         +StatusEffect Effect
+         +int ManaCost
+     }
+ 
+     class AbilityDefinition {
+         +string Id
+         +string Name
+         +AbilityTarget Target
+         +AbilityTag Tags
+         +int ManaCost
+         +CreateMove(source, target) Move
+     }
+ 
+     class AbilityCatalog {
+         <<static>>
+         +IReadOnlyCollection~AbilityDefinition~ All
+         +TryGetById(id) bool
+     }
+ 
+     class StatusEffect {
+         <<enumeration>>
+         None
+         Poison
+         Burn
+         Paralysis
+         Sleep
+         Freeze
+         Toxic
+         Bleed
+         Haste
+         Slow
+     }
+ 
+     class CrowdControlKind {
+         <<enumeration>>
+         None
+         Silence
+         Stun
+     }
+ 
+     class DamageKind {
+         <<enumeration>>
+         Physical
+         Magical
+     }
+ 
+     class AbilityTarget {
+         <<enumeration>>
+         Self
+         Enemy
+     }
+ 
+     class AbilityTag {
+         <<enumeration>>
+         Damage
+         Heal
+         Shield
+         Status
+         CrowdControl
+         Lifesteal
+     }
+ 
+     %% ─── APPLICATION LAYER ──────────────────────────────────────
+     class BattleSession {
+         +string BattleId
+         +Battle Battle
+         +int RoundNumber
+         +int StateVersion
+         +int EnemyAttackPower
+         +MatchStatus MatchStatus
+         +string? HostPlayerId
+         +string? GuestPlayerId
+         +string? CurrentTurnCreatureId
+         +string? ForcedWinnerCreatureId
+         +BattleEndReason ForcedEndReason
+         +bool IsConcluded
+         +InitializeLobby(hostPlayerId)
+         +JoinGuest(guestPlayerId)
+         +AdvanceRound()
+         +Concede(creatureId)
+         +EndByDisconnect(creatureId)
+         +EnsureCurrentTurnCreature(creatureId)
+         +EnsurePlayerOwnsCreature(playerId, creatureId)
+         +GetAssignedCreatureIdForPlayer(playerId) string
+         +IsMultiplayerMatch() bool
+     }
+ 
+     class MatchStatus {
+         <<enumeration>>
+         WaitingForOpponent
+         Ready
+         InProgress
+         Completed
+     }
+ 
+     class BattleEndReason {
+         <<enumeration>>
+         None
+         Eliminated
+         Forfeit
+         Disconnect
+     }
+ 
+     %% ─── PERSISTENCE LAYER ──────────────────────────────────────
+     class BattleSessionEntity {
+         +string BattleId
+         +string? HostPlayerId
+         +string? GuestPlayerId
+         +int MatchStatus
+         +int RoundNumber
+         +int StateVersion
+         +int EnemyAttackPower
+         +string? CurrentTurnCreatureId
+         +string? ForcedWinnerCreatureId
+         +int ForcedEndReason
+         +DateTime CreatedAt
+         +DateTime UpdatedAt
+     }
+ 
+     class CreatureSnapshotEntity {
+         +int Id
+         +string BattleId
+         +string CreatureId
+         +string Name
+         +int Hp
+         +int MaxHp
+         +int Mana
+         +int MaxMana
+         +int Shield
+         +string StatusEffectsJson
+         +DateTime CreatedAt
+         +DateTime UpdatedAt
+     }
+ 
+     %% ─── RELATIONSHIPS ──────────────────────────────────────────
+     Battle "1" *-- "2" Creature : contains
+     Battle ..> TurnResult : produces
+     Battle ..> BattleResult : produces
+ 
+     Move <|-- TargetedMove
+     Move <|-- SelfMove
+     TargetedMove <|-- DamageMove
+     TargetedMove <|-- StatusDamageMove
+     TargetedMove <|-- CrowdControlMove
+     TargetedMove <|-- LifestealMove
+     TargetedMove <|-- StatusEffectMove
+     TargetedMove <|-- ManaDrainMove
+     TargetedMove <|-- ResistanceShredMove
+     SelfMove <|-- HealMove
+     SelfMove <|-- ShieldMove
+     SelfMove <|-- ManaBurnMove
+     SelfMove <|-- ManaRestoreMove
+     SelfMove <|-- SelfStatusMove
+ 
+     AbilityCatalog "1" o-- "many" AbilityDefinition : catalogs
+     AbilityDefinition ..> Move : creates
+ 
+     Creature --> StatusEffect : has
+     Creature --> CrowdControlKind : has
+ 
+     BattleSession "1" *-- "1" Battle : owns
+     BattleSession --> MatchStatus : state
+     BattleSession --> BattleEndReason : endReason
+ 
+     BattleSessionEntity "1" *-- "2" CreatureSnapshotEntity : snapshots

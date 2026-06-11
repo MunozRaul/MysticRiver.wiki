@@ -148,8 +148,7 @@ Across competitors, the common architecture baseline is an authoritative backend
 
 ### 4.4 Open Decisions for the Next Iteration
 - Define matchmaking and session lifecycle management
-- Finalize communication model (polling, long-polling, or SignalR real-time transport)
-- Define reconnect and error-handling behavior
+- Define reconnect, disconnect and error-handling behaviour
 - Complete test strategy per layer (unit, integration, end-to-end)
 
 ### 4.5 Domain Model
